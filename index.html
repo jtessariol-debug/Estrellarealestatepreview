@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estrella Real Estate | La mejor opción inmobiliaria</title>
+    <meta name="description" content="Venta y alquiler de propiedades en República Dominicana. Asesoría inmobiliaria de confianza." />
+    
+    <!-- Fuentes Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['"Playfair Display"', 'serif'],
+              sans: ['"Lato"', 'sans-serif'],
+            },
+            colors: {
+              gold: {
+                500: '#D4AF37',
+                600: '#C5A028',
+                50: '#F9F5E6',
+              },
+              navy: {
+                900: '#0F172A',
+                800: '#1E293B',
+              }
+            },
+            animation: {
+              'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+              'fade-in': 'fadeIn 0.5s ease-out forwards',
+              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            },
+            keyframes: {
+              fadeInUp: {
+                '0%': { opacity: '0', transform: 'translateY(20px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- React & ReactDOM (UMD) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel Standalone -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+      html { scroll-behavior: smooth; }
+      body { -webkit-font-smoothing: antialiased; }
+      .hide-scrollbar::-webkit-scrollbar { display: none; }
+      .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      
+      /* Estilos para inputs de rango personalizados si se usaran, o retoques a inputs estándar */
+      input:focus { outline: none; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.3",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.562.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-gray-50 text-slate-800 font-sans antialiased">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo } = React;
+
+      // --- ICONOS SVG (Inline para evitar dependencias externas) ---
+      const Icons = {
+        Menu: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>,
+        X: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>,
+        Phone: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+        Mail: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>,
+        MapPin: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
+        Send: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>,
+        ChevronLeft: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m15 18-6-6 6-6"/></svg>,
+        ChevronRight: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m9 18 6-6-6-6"/></svg>,
+        Bed: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>,
+        Bath: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-1.5C3.51 2 2 3.5 2 5.5A2.5 2.5 0 0 0 4.5 8h15a2.5 2.5 0 0 0 2.5-2.5V5a2 2 0 0 0-2-2.5"/><path d="M21 8L5 22"/><path d="M4 11h16a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a1 1 0 0 1 1-1Z"/></svg>,
+        Car: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>,
+        Check: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M20 6 9 17l-5-5"/></svg>,
+        Home: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+        TrendingUp: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>,
+        ClipboardCheck: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>,
+        Users: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+        Search: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>,
+        Filter: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>,
+        RefreshCw: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>,
+        Building: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>,
+        DollarSign: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
+        Maximize: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>,
+        WhatsApp: (props) => (
+          <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+          </svg>
+        ),
+        Instagram: (props) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+      };
+
+      // --- DATOS ---
+      const COMPANY_INFO = {
+        name: "Estrella Real Estate",
+        slogan: "La mejor opción inmobiliaria",
+        phone: "809-924-3552",
+        phoneDisplay: "809-924-3552",
+        whatsappUrl: "https://wa.me/18099243552",
+        instagram: "estrellarealestate01",
+        instagramUrl: "https://instagram.com/estrellarealestate01",
+        logoUrl: "https://i.postimg.cc/0NF5gpmW/Logo.jpg"
+      };
+
+      const PROPERTIES = [
+        {
+          id: "prop-1",
+          title: "Apartamento en La Esmeralda – Oportunidad",
+          location: "La Esmeralda, Santiago",
+          price: "US$387,000",
+          city: "Santiago",
+          sector: "La Esmeralda",
+          squareMeters: 250,
+          numericPrice: 387000,
+          currency: "USD",
+          description: ["250 mts de construcción", "1er nivel con Patio Amplio"],
+          features: ["3 Habitaciones", "4½ Baños", "3 Salas", "Cocina caliente y fría", "3 Parqueos techados", "Ascensor", "Lobby", "Terraza"],
+          contactName: "Alexis Estrella",
+          contactPhone: "809-924-3552",
+          images: [
+            "https://i.postimg.cc/qvmMwf7z/4.jpg",
+            "https://i.postimg.cc/pdpV109x/6.jpg",
+            "https://i.postimg.cc/zfVDPdLJ/f.jpg",
+            "https://i.postimg.cc/C19R43J3/Captura-de-pantalla-3-1-2026-222356-www-instagram-com.jpg",
+            "https://i.postimg.cc/jjLqk8Wt/fh.jpg"
+          ]
+        },
+        {
+          id: "prop-2",
+          title: "Apartamento en Los Rieles",
+          location: "Los Rieles, Santiago",
+          price: "RD$7,900,000",
+          city: "Santiago",
+          sector: "Los Rieles",
+          squareMeters: 132,
+          numericPrice: 7900000,
+          currency: "RD",
+          description: ["132 mts de construcción", "Excelente distribución"],
+          features: ["3 Habitaciones", "2½ Baños", "1er Nivel", "Balcón", "2 Parqueos", "Piso en porcelanato", "Seguridad 24/7"],
+          contactName: "Alexis Estrella",
+          contactPhone: "809-924-3552",
+          images: [
+            "https://i.postimg.cc/tJRM2cTM/1.jpg",
+            "https://i.postimg.cc/Jn5F381d/2.jpg",
+            "https://i.postimg.cc/zvDc0QvJ/3.jpg",
+            "https://i.postimg.cc/90XnJk0m/5.jpg",
+            "https://i.postimg.cc/tJrmfznq/515151515.jpg"
+          ]
+        },
+        {
+          id: "prop-3",
+          title: "Apartamento en El Embrujo II",
+          location: "El Embrujo II, Santiago (Frente a La Sirena)",
+          price: "US$165,000",
+          city: "Santiago",
+          sector: "El Embrujo II",
+          squareMeters: 137,
+          numericPrice: 165000,
+          currency: "USD",
+          description: ["137 mts de construcción", "Incluye cortinas y blackout"],
+          features: ["3 Habitaciones", "2 Baños", "Walking closet", "Balcón amplio", "Madera en roble", "Piso en porcelanato", "1 Parqueo"],
+          contactName: "Alexis Estrella",
+          contactPhone: "809-924-3552",
+          images: [
+            "https://i.postimg.cc/bwn3HPg0/1.jpg",
+            "https://i.postimg.cc/kgSfFCsF/2.jpg",
+            "https://i.postimg.cc/DzK5xNpb/3.jpg",
+            "https://i.postimg.cc/ZqhjwQsd/4.jpg",
+            "https://i.postimg.cc/ZqhjwQsL/5.jpg"
+          ]
+        }
+      ];
+
+      const SERVICES = [
+        { id: 1, title: "Asesoría en Compras", description: "Te guiamos paso a paso para encontrar la propiedad ideal al mejor precio del mercado.", icon: "Home" },
+        { id: 2, title: "Gestión de Ventas", description: "Estrategias de marketing efectivas para vender tu inmueble rápido y seguro.", icon: "TrendingUp" },
+        { id: 3, title: "Tasaciones", description: "Valoramos tu propiedad con precisión para garantizar transacciones justas.", icon: "ClipboardCheck" },
+        { id: 4, title: "Atención Personalizada", description: "Un servicio exclusivo adaptado a tus necesidades y horarios.", icon: "Users" }
+      ];
+
+      // --- COMPONENTES ---
+
+      const Header = () => {
+        const [isMenuOpen, setIsMenuOpen] = useState(false);
+        return (
+          <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm shadow-md w-full transition-all duration-300">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex justify-between items-center h-20">
+                <a href="#inicio" className="flex items-center gap-3 group">
+                  <img src={COMPANY_INFO.logoUrl} alt="Logo" className="h-12 w-auto object-contain transition-transform group-hover:scale-105" />
+                  <div className="hidden md:block">
+                    <h1 className="text-xl font-serif font-bold text-navy-900 tracking-wide">ESTRELLA</h1>
+                    <p className="text-xs text-gold-600 uppercase tracking-widest font-semibold">Real Estate</p>
+                  </div>
+                </a>
+                <nav className="hidden md:flex space-x-8 items-center">
+                  {['Inicio', 'Propiedades', 'Servicios', 'Contacto'].map((item) => (
+                    <a key={item} href={`#${item.toLowerCase()}`} className="text-gray-600 hover:text-gold-600 font-medium transition-colors text-sm uppercase tracking-wide hover:underline decoration-gold-600 decoration-2 underline-offset-4">
+                      {item}
+                    </a>
+                  ))}
+                  <a href={COMPANY_INFO.whatsappUrl} target="_blank" className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-full flex items-center gap-2 transition-all transform hover:scale-105 shadow-md hover:shadow-lg">
+                    <Icons.WhatsApp className="w-5 h-5" /> <span className="font-semibold">WhatsApp</span>
+                  </a>
+                </nav>
+                <div className="md:hidden">
+                  <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-gray-700 hover:text-gold-600 transition-colors">
+                    {isMenuOpen ? <Icons.X size={28} /> : <Icons.Menu size={28} />}
+                  </button>
+                </div>
+              </div>
+            </div>
+            {isMenuOpen && (
+              <div className="md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg animate-fade-in">
+                <div className="px-4 py-4 space-y-3">
+                  {['Inicio', 'Propiedades', 'Servicios', 'Contacto'].map((item) => (
+                    <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setIsMenuOpen(false)} className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gold-600 hover:bg-gray-50">
+                      {item}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </header>
+        );
+      };
+
+      const Hero = () => {
+        return (
+          <section id="inicio" className="relative h-[85vh] flex items-center justify-center overflow-hidden">
+            <div className="absolute inset-0 z-0">
+              <img src="https://images.unsplash.com/photo-1600596542815-2a4d9f0152ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=2076&q=80" alt="Luxury Home" className="w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-b from-navy-900/80 via-navy-900/40 to-navy-900/80"></div>
+            </div>
+            <div className="relative z-10 text-center px-4 max-w-5xl mx-auto mt-16 animate-fade-in-up">
+              <p className="text-gold-500 font-bold tracking-[0.25em] uppercase mb-6 text-sm md:text-base border-b-2 border-gold-500 inline-block pb-2">Bienvenido a {COMPANY_INFO.name}</p>
+              <h1 className="text-4xl md:text-7xl font-serif font-bold text-white leading-tight mb-8 drop-shadow-lg">
+                Exclusividad y Confianza <br/> <span className="text-gray-300 italic font-light">en cada metro cuadrado</span>
+              </h1>
+              <div className="flex flex-col sm:flex-row gap-5 justify-center mt-10">
+                <a href="#propiedades" className="px-10 py-4 bg-gold-600 text-white font-bold rounded-lg shadow-xl hover:bg-gold-500 transition-all transform hover:-translate-y-1 text-center tracking-wide">Ver Propiedades</a>
+                <a href="#contacto" className="px-10 py-4 bg-white/10 backdrop-blur-md border border-white/30 text-white font-bold rounded-lg hover:bg-white hover:text-navy-900 transition-all transform hover:-translate-y-1 text-center tracking-wide">Contáctanos</a>
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      const AdvancedFilter = ({ filters, onFilterChange, onClear, cities, sectors }) => {
+        return (
+          <div className="max-w-6xl mx-auto -mt-16 relative z-30 px-4 mb-16">
+            <div className="bg-white rounded-xl shadow-2xl p-6 md:p-8 border border-gray-100/50 backdrop-blur-xl">
+              <div className="flex items-center gap-3 mb-6 border-b border-gray-100 pb-4">
+                 <div className="bg-gold-50 p-2 rounded-full text-gold-600"><Icons.Search size={20} /></div>
+                 <h3 className="text-lg font-serif font-bold text-navy-900">Encuentra tu propiedad ideal</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                {/* Ciudad */}
+                <div className="space-y-2 group">
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1 group-focus-within:text-gold-600 transition-colors">
+                    <Icons.MapPin size={12} /> Ciudad
+                  </label>
+                  <div className="relative">
+                    <select name="city" value={filters.city} onChange={onFilterChange} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all appearance-none cursor-pointer hover:bg-white">
+                      <option value="">Todas</option>
+                      {cities.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                    <div className="absolute right-3 top-3.5 pointer-events-none text-gray-400"><Icons.ChevronLeft size={12} className="-rotate-90" /></div>
+                  </div>
+                </div>
+
+                {/* Sector */}
+                <div className="space-y-2 group">
+                  <label className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1 group-focus-within:text-gold-600 transition-colors">
+                    <Icons.Building size={12} /> Sector
+                  </label>
+                  <div className="relative">
+                    <select name="sector" value={filters.sector} onChange={onFilterChange} className="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all appearance-none cursor-pointer hover:bg-white" disabled={!filters.city && sectors.length === 0}>
+                      <option value="">Todos</option>
+                      {sectors.map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                    <div className="absolute right-3 top-3.5 pointer-events-none text-gray-400"><Icons.ChevronLeft size={12} className="-rotate-90" /></div>
+                  </div>
+                </div>
+
+                {/* Precio */}
+                <div className="space-y-2">
+                   <div className="flex justify-between items-center">
+                      <label className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1">
+                        <Icons.DollarSign size={12} /> Precio
+                      </label>
+                      <select name="currency" value={filters.currency} onChange={onFilterChange} className="text-[10px] font-bold text-gold-600 bg-transparent outline-none cursor-pointer border-none p-0 focus:ring-0">
+                          <option value="ALL">Cualquier Moneda</option>
+                          <option value="USD">USD ($)</option>
+                          <option value="RD">DOP (RD$)</option>
+                       </select>
+                   </div>
+                   <div className="flex gap-2">
+                     <input type="number" name="minPrice" placeholder="Mín" value={filters.minPrice} onChange={onFilterChange} className="w-1/2 p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all" />
+                     <input type="number" name="maxPrice" placeholder="Máx" value={filters.maxPrice} onChange={onFilterChange} className="w-1/2 p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all" />
+                   </div>
+                </div>
+
+                {/* Metros */}
+                <div className="space-y-2">
+                   <label className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1">
+                     <Icons.Maximize size={12} /> Metros (mts²)
+                   </label>
+                   <div className="flex gap-2">
+                     <input type="number" name="minMts" placeholder="Mín" value={filters.minMts} onChange={onFilterChange} className="w-1/2 p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all" />
+                     <input type="number" name="maxMts" placeholder="Máx" value={filters.maxMts} onChange={onFilterChange} className="w-1/2 p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all" />
+                   </div>
+                </div>
+
+              </div>
+              
+              <div className="mt-6 flex justify-end border-t border-gray-100 pt-4">
+                 <button onClick={onClear} className="text-gray-500 text-xs font-bold uppercase tracking-wider hover:text-red-500 transition-colors flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-gray-50">
+                    <Icons.RefreshCw size={14} /> Limpiar Filtros
+                 </button>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const Properties = () => {
+        const [filters, setFilters] = useState({
+          city: '', sector: '', minPrice: '', maxPrice: '', currency: 'ALL', minMts: '', maxMts: ''
+        });
+
+        const cities = useMemo(() => [...new Set(PROPERTIES.map(p => p.city))], []);
+        const sectors = useMemo(() => {
+          let props = PROPERTIES;
+          if (filters.city) props = props.filter(p => p.city === filters.city);
+          return [...new Set(props.map(p => p.sector))];
+        }, [filters.city]);
+
+        const handleFilterChange = (e) => {
+          const { name, value } = e.target;
+          setFilters(prev => ({ ...prev, [name]: value }));
+        };
+
+        const clearFilters = () => {
+          setFilters({ city: '', sector: '', minPrice: '', maxPrice: '', currency: 'ALL', minMts: '', maxMts: '' });
+        };
+
+        const filteredProperties = useMemo(() => {
+          return PROPERTIES.filter(p => {
+            if (filters.city && p.city !== filters.city) return false;
+            if (filters.sector && p.sector !== filters.sector) return false;
+            if (filters.currency !== 'ALL' && p.currency !== filters.currency) return false;
+            if (filters.minPrice && p.numericPrice < Number(filters.minPrice)) return false;
+            if (filters.maxPrice && p.numericPrice > Number(filters.maxPrice)) return false;
+            if (filters.minMts && p.squareMeters < Number(filters.minMts)) return false;
+            if (filters.maxMts && p.squareMeters > Number(filters.maxMts)) return false;
+            return true;
+          });
+        }, [filters]);
+
+        return (
+          <section id="propiedades" className="bg-gray-50 pb-20 relative">
+             <AdvancedFilter 
+               filters={filters} 
+               onFilterChange={handleFilterChange} 
+               onClear={clearFilters}
+               cities={cities}
+               sectors={sectors}
+             />
+             
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-12">
+                <h2 className="text-3xl md:text-5xl font-serif font-bold text-navy-900 mb-4">Propiedades Destacadas</h2>
+                <div className="w-24 h-1 bg-gold-600 mx-auto rounded-full mb-4"></div>
+                <p className="text-gray-500">
+                  {filteredProperties.length} propiedades encontradas
+                </p>
+              </div>
+
+              {filteredProperties.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {filteredProperties.map((property) => (
+                    <PropertyCard key={property.id} property={property} />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-20 bg-white rounded-xl shadow-sm border border-gray-100 max-w-2xl mx-auto">
+                   <div className="text-gray-300 mb-4 flex justify-center"><Icons.Search size={64} /></div>
+                   <h3 className="text-2xl font-serif font-bold text-gray-800">No encontramos resultados</h3>
+                   <p className="text-gray-500 mt-2 mb-6">Intenta ajustar tus criterios de búsqueda para ver más opciones.</p>
+                   <button onClick={clearFilters} className="text-white bg-gold-600 px-6 py-3 rounded-lg font-bold hover:bg-gold-500 transition-colors shadow-lg">Ver todas las propiedades</button>
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      };
+
+      const PropertyCard = ({ property }) => {
+        const [currentImage, setCurrentImage] = useState(0);
+        const nextImage = (e) => { e.preventDefault(); setCurrentImage((prev) => (prev + 1) % property.images.length); };
+        const prevImage = (e) => { e.preventDefault(); setCurrentImage((prev) => (prev - 1 + property.images.length) % property.images.length); };
+        const contactLink = `${COMPANY_INFO.whatsappUrl}?text=Hola, me interesa: ${property.title}`;
+
+        return (
+          <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-2xl transition-all duration-300 flex flex-col h-full group hover:-translate-y-1">
+            <div className="relative h-72 bg-gray-200 overflow-hidden">
+              <img src={property.images[currentImage]} alt={property.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+              <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors"></div>
+              
+              <div className="absolute inset-0 flex items-center justify-between p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <button onClick={prevImage} className="p-2 bg-white/90 text-navy-900 rounded-full hover:bg-white shadow-lg backdrop-blur-sm"><Icons.ChevronLeft size={20} /></button>
+                <button onClick={nextImage} className="p-2 bg-white/90 text-navy-900 rounded-full hover:bg-white shadow-lg backdrop-blur-sm"><Icons.ChevronRight size={20} /></button>
+              </div>
+              <div className="absolute top-4 left-4">
+                 <span className="bg-gold-600/90 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded uppercase tracking-wider shadow-sm">En Venta</span>
+              </div>
+              <div className="absolute bottom-4 right-4 bg-navy-900/70 backdrop-blur-md text-white text-xs px-3 py-1 rounded-full font-medium">
+                {currentImage + 1} / {property.images.length}
+              </div>
+            </div>
+            <div className="p-6 flex-1 flex flex-col">
+              <div className="flex justify-between items-start mb-3">
+                <p className="text-2xl font-serif font-bold text-gold-600">{property.price}</p>
+                <span className="text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded border border-gray-200">{property.currency}</span>
+              </div>
+              <h3 className="text-xl font-bold text-navy-900 mb-2 line-clamp-2 leading-tight">{property.title}</h3>
+              <div className="flex items-center text-gray-500 mb-5 text-sm">
+                <Icons.MapPin size={16} className="mr-1.5 text-gold-500" /> {property.location}
+              </div>
+              <div className="flex items-center gap-4 py-4 border-t border-gray-100 mb-5 text-sm text-gray-600">
+                <div className="flex items-center gap-1.5" title="Habitaciones"><Icons.Bed size={18} className="text-gold-500"/> <span className="font-semibold">3</span></div>
+                <div className="flex items-center gap-1.5" title="Baños"><Icons.Bath size={18} className="text-gold-500"/> <span className="font-semibold">2+</span></div>
+                <div className="flex items-center gap-1.5" title="Metros Cuadrados"><Icons.Maximize size={18} className="text-gold-500"/> <span className="font-semibold">{property.squareMeters}m²</span></div>
+              </div>
+              <div className="mt-auto">
+                <a href={contactLink} target="_blank" className="w-full flex items-center justify-center gap-2 bg-navy-900 text-white py-3.5 rounded-lg font-bold hover:bg-gold-600 transition-colors shadow-lg group-hover:shadow-xl">
+                  Solicitar Información <Icons.ChevronRight size={16} />
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const Services = () => {
+        return (
+          <section id="servicios" className="py-20 bg-white">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center mb-16">
+                <h2 className="text-3xl md:text-5xl font-serif font-bold text-navy-900 mb-4">Nuestros Servicios</h2>
+                <div className="w-24 h-1 bg-gold-600 mx-auto rounded-full mb-6"></div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                {SERVICES.map((service) => (
+                  <div key={service.id} className="group p-8 bg-gray-50 rounded-2xl hover:bg-white hover:shadow-2xl transition-all duration-500 border border-gray-100 text-center">
+                    <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center text-gold-600 mb-6 shadow-md group-hover:bg-gold-600 group-hover:text-white transition-colors mx-auto border border-gold-100">
+                      {service.icon === 'Home' && <Icons.Home size={32} />}
+                      {service.icon === 'TrendingUp' && <Icons.TrendingUp size={32} />}
+                      {service.icon === 'ClipboardCheck' && <Icons.ClipboardCheck size={32} />}
+                      {service.icon === 'Users' && <Icons.Users size={32} />}
+                    </div>
+                    <h3 className="text-xl font-bold text-navy-900 mb-3">{service.title}</h3>
+                    <p className="text-gray-600 text-sm leading-relaxed">{service.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      const Contact = () => {
+        const [formData, setFormData] = useState({ name: '', phone: '', email: '', message: '', propertyInterest: '' });
+        const [isSubmitted, setIsSubmitted] = useState(false);
+        const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          const text = `*Nueva Solicitud Web*%0A*Nombre:* ${formData.name}%0A*Tel:* ${formData.phone}%0A*Email:* ${formData.email}%0A*Interés:* ${formData.propertyInterest || 'General'}%0A*Msg:* ${formData.message}`;
+          const waLink = `https://wa.me/1${COMPANY_INFO.phone.replace(/-/g, '')}?text=${text}`;
+          setIsSubmitted(true);
+          setTimeout(() => { window.open(waLink, '_blank'); setIsSubmitted(false); setFormData({ name: '', phone: '', email: '', message: '', propertyInterest: '' }); }, 1500);
+        };
+
+        return (
+          <section id="contacto" className="py-20 bg-navy-900 text-white relative overflow-hidden">
+            <div className="absolute top-0 right-0 -mt-20 -mr-20 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl"></div>
+            <div className="absolute bottom-0 left-0 -mb-20 -ml-20 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+            
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <div>
+                  <h2 className="text-3xl md:text-5xl font-serif font-bold mb-6">Contáctanos</h2>
+                  <div className="w-20 h-1 bg-gold-600 rounded-full mb-8"></div>
+                  <p className="text-lg text-slate-300 mb-10 font-light">
+                    Convierte tus sueños inmobiliarios en realidad. <br/> Estamos aquí para asesorarte en cada paso.
+                  </p>
+                  <div className="space-y-8">
+                    <div className="flex items-center gap-6">
+                      <div className="w-14 h-14 bg-white/5 rounded-full flex items-center justify-center text-gold-500 border border-white/10"><Icons.Phone size={24} /></div>
+                      <div><p className="text-xs text-gold-500 font-bold uppercase tracking-wider">Llámanos</p><p className="text-xl font-bold">{COMPANY_INFO.phoneDisplay}</p></div>
+                    </div>
+                    <div className="flex items-center gap-6">
+                      <div className="w-14 h-14 bg-white/5 rounded-full flex items-center justify-center text-gold-500 border border-white/10"><Icons.Mail size={24} /></div>
+                      <div><p className="text-xs text-gold-500 font-bold uppercase tracking-wider">Escríbenos</p><p className="text-lg">info@estrellarealestate.com</p></div>
+                    </div>
+                    <div className="flex items-center gap-6">
+                      <div className="w-14 h-14 bg-white/5 rounded-full flex items-center justify-center text-gold-500 border border-white/10"><Icons.MapPin size={24} /></div>
+                      <div><p className="text-xs text-gold-500 font-bold uppercase tracking-wider">Visítanos</p><p className="text-lg">Santiago, Rep. Dom.</p></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-white rounded-2xl p-8 lg:p-10 shadow-2xl text-slate-800">
+                  {isSubmitted ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center py-20 animate-fade-in">
+                      <div className="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-6 shadow-inner"><Icons.Send size={48} /></div>
+                      <h3 className="text-2xl font-bold text-navy-900 mb-2">¡Mensaje Enviado!</h3>
+                      <p className="text-gray-500">Te estamos redirigiendo a WhatsApp...</p>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                      <h3 className="text-2xl font-bold text-navy-900 mb-4">Envíanos un mensaje</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase">Nombre</label><input type="text" name="name" required value={formData.name} onChange={handleChange} className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none bg-gray-50" placeholder="Tu nombre" /></div>
+                        <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase">Teléfono</label><input type="tel" name="phone" required value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none bg-gray-50" placeholder="809-000-0000" /></div>
+                      </div>
+                      <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase">Email</label><input type="email" name="email" required value={formData.email} onChange={handleChange} className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none bg-gray-50" placeholder="correo@ejemplo.com" /></div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-bold text-gray-500 uppercase">Interés</label>
+                        <select name="propertyInterest" value={formData.propertyInterest} onChange={handleChange} className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none bg-gray-50">
+                          <option value="">Seleccionar asunto...</option>
+                          {PROPERTIES.map(p => (<option key={p.id} value={p.title}>{p.title}</option>))}
+                          <option value="Otro">Consulta General</option>
+                        </select>
+                      </div>
+                      <div className="space-y-1"><label className="text-xs font-bold text-gray-500 uppercase">Mensaje</label><textarea name="message" rows="3" required value={formData.message} onChange={handleChange} className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none bg-gray-50" placeholder="¿Cómo podemos ayudarte?"></textarea></div>
+                      <button type="submit" className="w-full bg-gold-600 text-white font-bold py-4 rounded-lg hover:bg-gold-500 transition-all shadow-lg transform hover:-translate-y-1">Enviar Consulta</button>
+                    </form>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      };
+
+      const Footer = () => {
+        return (
+          <footer className="bg-navy-900 text-slate-400 py-12 border-t border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 text-center md:text-left">
+                <div className="flex flex-col items-center md:items-start">
+                  <div className="flex items-center gap-2 mb-4">
+                    <img src={COMPANY_INFO.logoUrl} alt="Logo" className="h-10 w-auto brightness-0 invert opacity-80" />
+                    <div><h3 className="text-lg font-serif font-bold text-white tracking-wide">ESTRELLA</h3><p className="text-[10px] text-gold-500 uppercase tracking-[0.2em]">Real Estate</p></div>
+                  </div>
+                  <p className="text-sm max-w-xs leading-relaxed">Expertos en el mercado inmobiliario de República Dominicana. Tu inversión segura y rentable.</p>
+                </div>
+                <div className="flex flex-col items-center">
+                  <h4 className="font-bold text-white mb-4">Explora</h4>
+                  <ul className="space-y-2 text-sm">
+                    {['Inicio', 'Propiedades', 'Servicios', 'Contacto'].map(item => <li key={item}><a href={`#${item.toLowerCase()}`} className="hover:text-gold-500 transition-colors">{item}</a></li>)}
+                  </ul>
+                </div>
+                <div className="flex flex-col items-center md:items-end">
+                   <h4 className="font-bold text-white mb-4">Síguenos</h4>
+                   <div className="flex gap-4">
+                     <a href={COMPANY_INFO.instagramUrl} target="_blank" className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-gradient-to-tr hover:from-yellow-500 hover:via-pink-500 hover:to-purple-500 hover:text-white transition-all"><Icons.Instagram size={20} /></a>
+                     <a href={COMPANY_INFO.whatsappUrl} target="_blank" className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-green-600 hover:text-white transition-all"><Icons.WhatsApp className="w-5 h-5" /></a>
+                   </div>
+                   <p className="mt-4 text-xs opacity-50">{COMPANY_INFO.phoneDisplay}</p>
+                </div>
+              </div>
+              <div className="border-t border-white/5 pt-8 text-center text-xs opacity-40">
+                <p>&copy; {new Date().getFullYear()} {COMPANY_INFO.name}. Todos los derechos reservados.</p>
+              </div>
+            </div>
+          </footer>
+        );
+      };
+
+      const WhatsAppFloat = () => (
+        <a href={COMPANY_INFO.whatsappUrl} target="_blank" className="fixed bottom-6 right-6 z-40 bg-green-500 text-white p-4 rounded-full shadow-2xl hover:bg-green-600 transition-transform transform hover:scale-110 flex items-center justify-center ring-4 ring-white/30" aria-label="Chat">
+          <Icons.WhatsApp className="w-7 h-7" />
+        </a>
+      );
+
+      const InstagramFloat = () => (
+        <a href={COMPANY_INFO.instagramUrl} target="_blank" className="fixed bottom-24 right-6 z-40 bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 text-white p-3.5 rounded-full shadow-xl hover:shadow-2xl transition-transform transform hover:scale-110 flex items-center justify-center ring-4 ring-white/30" aria-label="Instagram">
+          <Icons.Instagram className="w-6 h-6" />
+        </a>
+      );
+
+      const App = () => (
+        <div className="min-h-screen flex flex-col font-sans text-slate-800 bg-gray-50 selection:bg-gold-500/30">
+          <Header />
+          <main className="flex-grow">
+            <Hero />
+            <Properties />
+            <Services />
+            <Contact />
+          </main>
+          <Footer />
+          <InstagramFloat />
+          <WhatsAppFloat />
+        </div>
+      );
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
